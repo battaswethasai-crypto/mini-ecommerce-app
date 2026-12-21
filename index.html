@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini E-Commerce App</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#eef2ff;padding:20px}
+  header{background:#0b2a5b;color:#fff;padding:16px 20px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+  header button{background:#fff;color:#0b2a5b;border:none;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer}
+  h1{font-size:22px;margin:20px 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+  .card{background:#fff;padding:14px;border-radius:16px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .card img{width:100%;height:110px;object-fit:cover;border-radius:10px}
+  .card h3{margin:10px 0 4px;font-size:16px}
+  .card p{color:#666;font-size:13px}
+  .price{font-weight:bold;margin:8px 0}
+  .card button{background:#2563eb;color:#fff;border:none;padding:9px;width:100%;border-radius:10px;cursor:pointer}
+  .card button:hover{background:#1d4ed8}
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:center;padding:20px}
+  .modal-box{background:#fff;width:100%;max-width:420px;padding:20px;border-radius:16px}
+  .item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+  .total{font-weight:bold;font-size:18px;text-align:right;margin-top:12px}
+  .close{float:right;cursor:pointer;font-size:20px}
+  .checkout{background:#16a34a;color:#fff;border:none;padding:12px;width:100%;border-radius:10px;margin-top:12px;cursor:pointer;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <div><b>🛒 My Store</b><br><small>Mini E-Commerce</small></div>
+  <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+</header>
+
+<h1>Products</h1>
+<div class="grid" id="productList"></div>
+
+<!-- Checkout Modal -->
+<div class="modal" id="cartModal">
+  <div class="modal-box">
+    <span class="close" onclick="closeCart()">✖</span>
+    <h2>Checkout Preview</h2>
+    <div id="cartItems"></div>
+    <div class="total">Total: ₹<span id="totalPrice">0</span></div>
+    <button class="checkout" onclick="placeOrder()">Place Order ✅</button>
+    <p id="msg" style="text-align:center;margin-top:10px;color:green"></p>
+  </div>
+</div>
+
+<script>
+  // 1. Dynamic item rendering from JS objects
+  const products = [
+    {id:1, name:"Wireless Headphones", price:999, desc:"Bluetooth | Noise Cancel", img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"},
+    {id:2, name:"Smart Watch", price:1499, desc:"Fitness + Notifications", img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400"},
+    {id:3, name:"Sneakers", price:1299, desc:"Comfort Daily Wear", img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400"},
+    {id:4, name:"Backpack", price:799, desc:"Waterproof | 25L", img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400"},
+  ];
+
+  let cart = [];
+
+  const list = document.getElementById("productList");
+  products.forEach(p => {
+    list.innerHTML += `
+      <div class="card">
+        <img src="${p.img}">
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="price">₹${p.price}</div>
+        <button onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>`;
+  });
+
+  // 2. Cart addition, item count & total price
+  function addToCart(id){
+    const product = products.find(p => p.id === id);
+    cart.push(product);
+    document.getElementById("cartCount").innerText = cart.length;
+    alert(product.name + " added to cart!");
+  }
+
+  // 3. Modal checkout preview
+  function openCart(){
+    let html = "";
+    let total = 0;
+    if(cart.length === 0) html = "<p>Cart is empty</p>";
+    cart.forEach(item => {
+      html += `<div class="item"><span>${item.name}</span><b>₹${item.price}</b></div>`;
+      total += item.price;
+    });
+    document.getElementById("cartItems").innerHTML = html;
+    document.getElementById("totalPrice").innerText = total;
+    document.getElementById("cartModal").style.display = "flex";
+  }
+  function closeCart(){ document.getElementById("cartModal").style.display = "none"; }
+  function placeOrder(){
+    document.getElementById("msg").innerText = "Order Placed Successfully! 🎉";
+    cart = [];
+    document.getElementById("cartCount").innerText = 0;
+    setTimeout(()=>{ closeCart(); document.getElementById("msg").innerText=""; },1500);
+  }
+</script>
+</body>
+</html>
